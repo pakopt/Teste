@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TribalWars - Jogo de Estratégia Medieval</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚔️</text></svg>">
+</head>
+<body>
+
+<!-- LOGIN/REGISTER PAGE -->
+<div class="login-page" id="loginPage">
+    <div class="login-container">
+        <h1>TribalWars</h1>
+        <p class="login-subtitle">Jogo de Estratégia Medieval</p>
+
+        <div id="authAlert"></div>
+
+        <div class="login-tabs">
+            <button class="login-tab active" onclick="switchTab('login')">Entrar</button>
+            <button class="login-tab" onclick="switchTab('register')">Registrar</button>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>Nome de Usuário</label>
+                <input type="text" id="loginUsername" required autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="loginPassword" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn btn-primary">Entrar no Jogo</button>
+        </form>
+
+        <form id="registerForm" style="display:none" onsubmit="handleRegister(event)">
+            <div class="form-group">
+                <label>Nome de Usuário</label>
+                <input type="text" id="regUsername" required minlength="3" maxlength="30" autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="regEmail" required autocomplete="email">
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="regPassword" required minlength="6" autocomplete="new-password">
+            </div>
+            <button type="submit" class="btn btn-primary">Criar Conta</button>
+        </form>
+    </div>
+</div>
+
+<!-- GAME INTERFACE -->
+<div class="game-wrapper" id="gameWrapper">
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <div class="game-logo">TribalWars</div>
+
+        <div class="resource-bar">
+            <div class="resource-item">
+                <div class="resource-icon wood">M</div>
+                <span class="resource-value" id="resWood">0</span>
+                <span class="resource-rate" id="rateWood"></span>
+            </div>
+            <div class="resource-item">
+                <div class="resource-icon clay">A</div>
+                <span class="resource-value" id="resClay">0</span>
+                <span class="resource-rate" id="rateClay"></span>
+            </div>
+            <div class="resource-item">
+                <div class="resource-icon iron">F</div>
+                <span class="resource-value" id="resIron">0</span>
+                <span class="resource-rate" id="rateIron"></span>
+            </div>
+            <div class="resource-item">
+                <div class="resource-icon pop">P</div>
+                <span class="resource-value" id="resPop">0/0</span>
+            </div>
+        </div>
+
+        <div class="top-bar-right">
+            <span class="village-name-display" id="villageNameDisplay" title="Clique para renomear"></span>
+            <span style="color:var(--text-dim);font-size:0.75rem" id="villageCoordsDisplay"></span>
+            <button class="btn btn-danger btn-sm" onclick="handleLogout()">Sair</button>
+        </div>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <div class="main-layout">
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <div class="nav-item active" onclick="showPanel('overview')" data-panel="overview">
+                <span class="nav-icon">🏠</span>
+                <span>Visão Geral</span>
+            </div>
+            <div class="nav-item" onclick="showPanel('buildings')" data-panel="buildings">
+                <span class="nav-icon">🏗️</span>
+                <span>Edifícios</span>
+            </div>
+            <div class="nav-item" onclick="showPanel('barracks')" data-panel="barracks">
+                <span class="nav-icon">⚔️</span>
+                <span>Quartel</span>
+            </div>
+            <div class="nav-item" onclick="showPanel('map')" data-panel="map">
+                <span class="nav-icon">🗺️</span>
+                <span>Mapa</span>
+            </div>
+            <div class="nav-item" onclick="showPanel('rally')" data-panel="rally">
+                <span class="nav-icon">🏴</span>
+                <span>Ponto de Encontro</span>
+            </div>
+            <div class="nav-item" onclick="showPanel('reports')" data-panel="reports">
+                <span class="nav-icon">📜</span>
+                <span>Relatórios</span>
+                <span class="nav-badge" id="reportBadge" style="display:none">0</span>
+            </div>
+        </div>
+
+        <!-- CONTENT AREA -->
+        <div class="content">
+            <!-- OVERVIEW PANEL -->
+            <div class="panel active" id="panel-overview">
+                <div class="panel-header">
+                    <h2>Visão Geral da Aldeia</h2>
+                    <p>Gerencie sua aldeia e acompanhe seu progresso</p>
+                </div>
+
+                <div class="grid grid-2">
+                    <div class="card">
+                        <div class="card-title">Produção por Hora</div>
+                        <table>
+                            <tr><td><span class="resource-icon wood" style="display:inline-flex;width:18px;height:18px;font-size:0.6rem">M</span> Madeira</td><td id="prodWood">0</td></tr>
+                            <tr><td><span class="resource-icon clay" style="display:inline-flex;width:18px;height:18px;font-size:0.6rem">A</span> Argila</td><td id="prodClay">0</td></tr>
+                            <tr><td><span class="resource-icon iron" style="display:inline-flex;width:18px;height:18px;font-size:0.6rem">F</span> Ferro</td><td id="prodIron">0</td></tr>
+                        </table>
+                        <div style="margin-top:8px;font-size:0.8rem;color:var(--text-dim)">
+                            Armazém: <span id="storageCapacity">1000</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Edifícios</div>
+                        <div id="overviewBuildings"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Tropas</div>
+                        <div id="overviewTroops"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Fila de Construção</div>
+                        <div id="overviewBuildQueue" class="queue-container"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Fila de Recrutamento</div>
+                        <div id="overviewTroopQueue" class="queue-container"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-title">Informações</div>
+                        <table>
+                            <tr><td>Pontos</td><td id="villagePoints">0</td></tr>
+                            <tr><td>Coordenadas</td><td id="villageCoords">0|0</td></tr>
+                            <tr><td>Lealdade</td><td id="villageLoyalty">100%</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BUILDINGS PANEL -->
+            <div class="panel" id="panel-buildings">
+                <div class="panel-header">
+                    <h2>Edifícios</h2>
+                    <p>Construa e melhore os edifícios da sua aldeia</p>
+                </div>
+                <div id="buildingsList" class="grid grid-2"></div>
+            </div>
+
+            <!-- BARRACKS PANEL -->
+            <div class="panel" id="panel-barracks">
+                <div class="panel-header">
+                    <h2>Quartel</h2>
+                    <p>Treine tropas para defender ou atacar</p>
+                </div>
+                <div id="barracksContent"></div>
+            </div>
+
+            <!-- MAP PANEL -->
+            <div class="panel" id="panel-map">
+                <div class="panel-header">
+                    <h2>Mapa do Mundo</h2>
+                    <p>Explore o mundo e encontre aldeias para atacar</p>
+                </div>
+                <div class="map-controls">
+                    <label style="font-size:0.85rem">X:</label>
+                    <input type="number" id="mapX" value="250" min="0" max="500">
+                    <label style="font-size:0.85rem">Y:</label>
+                    <input type="number" id="mapY" value="250" min="0" max="500">
+                    <button class="btn btn-info btn-sm" onclick="loadMap()">Ir</button>
+                    <button class="btn btn-sm btn-success" onclick="centerOnVillage()">Minha Aldeia</button>
+                </div>
+                <div class="map-container" style="width:100%;height:500px;position:relative;">
+                    <canvas id="mapCanvas" class="map-canvas"></canvas>
+                    <div class="map-tooltip" id="mapTooltip"></div>
+                </div>
+            </div>
+
+            <!-- RALLY POINT -->
+            <div class="panel" id="panel-rally">
+                <div class="panel-header">
+                    <h2>Ponto de Encontro</h2>
+                    <p>Envie ataques ou reforços para outras aldeias</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Enviar Tropas</div>
+                    <div style="margin-bottom:12px">
+                        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                            <label style="font-size:0.85rem">Alvo X:</label>
+                            <input type="number" id="attackX" style="width:70px;padding:6px 8px;background:var(--bg-input);border:1px solid var(--border-light);border-radius:4px;color:var(--text-primary)" min="0" max="500">
+                            <label style="font-size:0.85rem">Y:</label>
+                            <input type="number" id="attackY" style="width:70px;padding:6px 8px;background:var(--bg-input);border:1px solid var(--border-light);border-radius:4px;color:var(--text-primary)" min="0" max="500">
+                            <button class="btn btn-info btn-sm" onclick="findVillageByCoords()">Buscar</button>
+                        </div>
+                        <div id="targetVillageInfo" style="margin-top:10px;font-size:0.85rem;color:var(--text-secondary)"></div>
+                    </div>
+
+                    <div class="combat-form" id="combatForm"></div>
+
+                    <div style="display:flex;gap:10px;margin-top:12px">
+                        <button class="btn btn-danger" onclick="sendAttack()" id="btnAttack" disabled>Atacar</button>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-top:16px">
+                    <div class="card-title">Comandos Ativos</div>
+                    <div id="activeCommands"></div>
+                </div>
+            </div>
+
+            <!-- REPORTS PANEL -->
+            <div class="panel" id="panel-reports">
+                <div class="panel-header">
+                    <h2>Relatórios</h2>
+                    <p>Veja os resultados das batalhas</p>
+                </div>
+                <div id="reportsList"></div>
+                <div id="reportDetail" style="display:none"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="modalContent"></div>
+</div>
+
+<script src="assets/js/game.js"></script>
+</body>
+</html>
